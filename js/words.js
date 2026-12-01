@@ -1,3 +1,5 @@
+'use strict';
+
 // English word lists. COMMON_WORDS is roughly ordered by frequency:
 // the first 200 are the "Top 200" pool, the whole list is "Top 1000".
 // EXTRA_WORDS adds real words that only use a few keys, so row and hand

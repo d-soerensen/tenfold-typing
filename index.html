@@ -17,7 +17,7 @@
     <button class="nav-btn" data-view="keys">Keys</button>
     <button class="nav-btn" data-view="stats">Stats</button>
   </nav>
-  <div class="tier-pill" id="tierPill" title="Where you are in the course"></div>
+  <div class="course-pill" id="coursePill" title="Where you are in the course"></div>
 </header>
 
 <main>
@@ -198,7 +198,22 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="words.js"></script>
-<script src="app.js"></script>
+<!-- Plain scripts sharing one global scope, so the page also works when opened
+     straight from disk. Order matters: each file only uses what is above it
+     at load time. -->
+<script src="js/words.js"></script>
+<script src="js/util.js"></script>
+<script src="js/pools.js"></script>
+<script src="js/keyboard.js"></script>
+<script src="js/keystats.js"></script>
+<script src="js/course.js"></script>
+<script src="js/state.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/tips.js"></script>
+<script src="js/train-view.js"></script>
+<script src="js/keys-view.js"></script>
+<script src="js/stats-view.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
