@@ -16,10 +16,10 @@ macOS, Linux, WSL or Git Bash:
 curl -fsSL https://raw.githubusercontent.com/d-soerensen/tenfold-typing/main/start.sh | sh
 ```
 
-Windows PowerShell:
+Windows (works in both Command Prompt and PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/d-soerensen/tenfold-typing/main/start.ps1 | iex
+powershell -c "irm https://raw.githubusercontent.com/d-soerensen/tenfold-typing/main/start.ps1 | iex"
 ```
 
 Run the same line again later to update and reopen it.

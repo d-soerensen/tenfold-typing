@@ -1,6 +1,7 @@
-# Get Tenfold Typing and open it in your browser (Windows PowerShell):
+# Get Tenfold Typing and open it in your browser. On Windows, from Command
+# Prompt or PowerShell:
 #
-#   irm https://raw.githubusercontent.com/d-soerensen/tenfold-typing/main/start.ps1 | iex
+#   powershell -c "irm https://raw.githubusercontent.com/d-soerensen/tenfold-typing/main/start.ps1 | iex"
 #
 # It clones the repository into .\tenfold-typing (or updates the copy that is
 # already there) and opens index.html. Nothing else is installed.
