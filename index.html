@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenfold Typing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">10</span>Tenfold</div>
+  <nav class="nav">
+    <button class="nav-btn active" data-view="train">Train</button>
+    <button class="nav-btn" data-view="keys">Keys</button>
+    <button class="nav-btn" data-view="stats">Stats</button>
+  </nav>
+  <div class="tier-pill" id="tierPill" title="Where you are in the course"></div>
+</header>
+
+<main>
+  <!-- TRAIN -->
+  <section class="view active" id="view-train">
+    <div class="modebar">
+      <div class="seg" id="modeSeg">
+        <button data-mode="learn" class="on">Learn</button>
+        <button data-mode="practice">Free practice</button>
+      </div>
+      <div class="stage-info" id="stageInfo" hidden></div>
+      <div class="practice-opts" id="practiceOpts" hidden>
+        <label>Words
+          <select id="optPool">
+            <option value="top200">Top 200</option>
+            <option value="top1000">Top 1000</option>
+            <option value="home">Home row</option>
+            <option value="top">Top row</option>
+            <option value="bottom">Bottom row heavy</option>
+            <option value="left">Left hand, all keys</option>
+            <option value="leftHome">Left hand, home keys</option>
+            <option value="leftTop">Left hand, home + top</option>
+            <option value="leftBottom">Left hand, bottom reach</option>
+            <option value="right">Right hand, all keys</option>
+            <option value="rightTop">Right hand, home + top</option>
+            <option value="rightBottom">Right hand, bottom reach</option>
+            <option value="alt">Alternating hands</option>
+            <option value="weak">My weak keys</option>
+            <optgroup label="Key drills (random letters)">
+              <option value="kLeftHome">Left: A S D F G</option>
+              <option value="kLeftTop">Left: Q W E R T + home</option>
+              <option value="kLeftBottom">Left: Z X C V B + home</option>
+              <option value="kLeft">Left: all keys</option>
+              <option value="kRightHome">Right: H J K L</option>
+              <option value="kRightTop">Right: Y U I O P + home</option>
+              <option value="kRightBottom">Right: N M + home</option>
+              <option value="kRight">Right: all keys</option>
+            </optgroup>
+          </select>
+        </label>
+        <label>Length
+          <select id="optLen">
+            <option value="t15">15 s</option>
+            <option value="t30" selected>30 s</option>
+            <option value="t60">60 s</option>
+            <option value="w10">10 words</option>
+            <option value="w25">25 words</option>
+            <option value="w50">50 words</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="optPunct"> Capitals &amp; punctuation</label>
+      </div>
+    </div>
+
+    <div class="baseline-banner" id="baselineBanner" hidden>
+      <div>
+        <h2>Start with a baseline test</h2>
+        <p>Type common English words for 60 seconds, the way you normally would. It sets your key target speed, and a strong result lets you skip the one-hand phases.</p>
+      </div>
+      <div class="bb-actions">
+        <button class="btn primary" id="btnBaseline">Take the baseline test</button>
+        <button class="btn" id="btnSkipBaseline">Skip, start with the left hand</button>
+      </div>
+    </div>
+
+    <div class="strip" id="strip" hidden>
+      <div class="daily">
+        <div class="daily-bar" id="dailyBar"></div>
+        <div class="daily-text" id="dailyText"></div>
+      </div>
+      <div class="strip-head"><span id="stripLabel"></span><span id="sessionInfo"></span></div>
+      <div class="strip-keys" id="stripKeys"></div>
+    </div>
+
+    <div class="meter" id="meter">
+      <div class="meter-row">
+        <span class="m-label">Speed</span>
+        <span class="m-now"><b id="mWpm">0</b> wpm</span>
+        <span class="m-cell">last <b id="mWpmLast">–</b></span>
+        <span class="m-cell">avg 10 <b id="mWpmAvg10">–</b></span>
+        <span class="m-cell">all-time <b id="mWpmAvg">–</b></span>
+        <span class="m-cell">best <b id="mWpmBest">–</b></span>
+      </div>
+      <div class="meter-row">
+        <span class="m-label">Accuracy</span>
+        <span class="m-now"><b id="mAcc">100</b>%</span>
+        <span class="m-cell">last <b id="mAccLast">–</b></span>
+        <span class="m-cell">avg 10 <b id="mAccAvg10">–</b></span>
+        <span class="m-cell">all-time <b id="mAccAvg">–</b></span>
+        <span class="m-cell">lines and tests <b id="mTests">0</b></span>
+      </div>
+    </div>
+
+    <div class="typing" id="typing">
+      <div class="timer" id="timer"></div>
+      <div class="words-wrap" id="wordsWrap">
+        <div class="words" id="words"></div>
+        <div class="focus-hint" id="focusHint">Click here or press any key to focus</div>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="results" id="results" hidden></div>
+      <div class="hint-line" id="hintLine"></div>
+    </div>
+
+    <div class="kb-area">
+      <div class="finger-hint" id="fingerHint"></div>
+      <div class="keyboard" id="keyboard"></div>
+      <div class="kb-opts">
+        <label class="sel">Layout <select id="optLocale"></select></label>
+        <label class="sel">Keyboard <select id="optBoard"></select></label>
+        <label class="chk"><input type="checkbox" id="optKb" checked> Show keyboard</label>
+        <label class="chk"><input type="checkbox" id="optHeat"> Key accuracy heatmap</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEYS -->
+  <section class="view" id="view-keys">
+    <div class="prog-head">
+      <h1>Your keys</h1>
+      <p class="lede">Learn mode is one continuous stream of practice. Each line leans on your newest and weakest keys, and words you miss come back a few lines later. A key counts as learned after at least 50 presses, once it reaches your target speed with 95% accuracy or better over its last 30 presses (at most one miss). A new key unlocks once every key you have is learned. Left hand first, then the right, then both together.</p>
+      <div class="course-ctrl">
+        <label>Key target
+          <select id="optTarget"></select>
+          wpm
+        </label>
+        <label>Daily goal
+          <select id="optGoal">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="45">45</option>
+          </select>
+          minutes
+        </label>
+        <button class="btn" id="btnUnlock">Unlock the next key now</button>
+        <button class="btn danger" id="btnRestartCourse">Restart the course</button>
+      </div>
+      <div class="baseline-line"><span id="baselineText"></span> <button class="btn" id="btnRetakeBaseline">Retake baseline test</button></div>
+    </div>
+    <div id="keyPhases"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="view-stats">
+    <div class="stat-cards" id="statCards"></div>
+    <div class="chart-block">
+      <h2>Speed milestones</h2>
+      <p class="muted" id="mileNote"></p>
+      <div class="milestones" id="milestones"></div>
+    </div>
+    <div class="chart-block">
+      <h2>Speed, last 100 lines and tests</h2>
+      <canvas id="chartWpm"></canvas>
+      <p class="chart-legend"><span class="lg lg-dot"></span>each line or test <span class="lg lg-line"></span>10-point average</p>
+    </div>
+    <div class="chart-block">
+      <h2>Accuracy, last 100 lines and tests</h2>
+      <canvas id="chartAcc" class="short"></canvas>
+    </div>
+    <div class="chart-block">
+      <h2>Weakest keys</h2>
+      <p class="muted">Ranked by error rate and hesitation before the key. Learn mode already leans on these; Free practice has a “My weak keys” option too.</p>
+      <div class="weak-keys" id="weakKeys"></div>
+    </div>
+    <div class="chart-block">
+      <h2>Your data</h2>
+      <p class="muted">Progress is saved in this browser. Export a backup before clearing browser data.</p>
+      <div class="data-btns">
+        <button class="btn" id="btnExport">Export progress</button>
+        <label class="btn">Import progress<input type="file" id="fileImport" accept="application/json" hidden></label>
+        <button class="btn danger" id="btnReset">Reset everything</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
