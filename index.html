@@ -17,10 +17,35 @@
     <button class="nav-btn" data-view="keys">Keys</button>
     <button class="nav-btn" data-view="stats">Stats</button>
   </nav>
-  <div class="tier-pill" id="tierPill" title="Where you are in the course"></div>
+  <div class="course-pill" id="coursePill" title="Where you are in the course"></div>
 </header>
 
 <main>
+  <!-- SETUP (first visit) -->
+  <section class="view" id="view-setup">
+    <div class="setup">
+      <h1>Welcome to Tenfold</h1>
+      <p class="lede">Pick the keyboard you type on, so the on-screen keys and finger hints match what is under your hands. You can change all of this later.</p>
+      <div class="course-ctrl">
+        <label>Key layout <select id="setupLocale"></select></label>
+        <label>Keyboard <select id="setupBoard"></select></label>
+        <label>Daily goal
+          <select id="setupGoal">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="45">45</option>
+          </select>
+          minutes
+        </label>
+      </div>
+      <p class="muted" id="setupNote"></p>
+      <div class="setup-preview" id="setupPreview"></div>
+      <button class="btn primary" id="btnSetupDone">Start training</button>
+    </div>
+  </section>
+
   <!-- TRAIN -->
   <section class="view active" id="view-train">
     <div class="modebar">
@@ -138,7 +163,7 @@
   <section class="view" id="view-keys">
     <div class="prog-head">
       <h1>Your keys</h1>
-      <p class="lede">Learn mode is one continuous stream of practice. Each line leans on your newest and weakest keys, and words you miss come back a few lines later. A key counts as learned after at least 50 presses, once it reaches your target speed with 95% accuracy or better over its last 30 presses (at most one miss). A new key unlocks once every key you have is learned. Left hand first, then the right, then both together.</p>
+      <p class="lede">Learn mode is one continuous stream of practice. Each line leans on your newest and weakest keys, and words you miss come back a few lines later. A key counts as learned after at least 50 presses, once it reaches your target speed with at most two misses in its last 30 presses (93% accuracy). A new key unlocks once every key you have is learned. Left hand first, then the right, then both together.</p>
       <div class="course-ctrl">
         <label>Key target
           <select id="optTarget"></select>
@@ -198,7 +223,23 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="words.js"></script>
-<script src="app.js"></script>
+<!-- Plain scripts sharing one global scope, so the page also works when opened
+     straight from disk. Order matters: each file only uses what is above it
+     at load time. -->
+<script src="js/words.js"></script>
+<script src="js/util.js"></script>
+<script src="js/pools.js"></script>
+<script src="js/keyboard.js"></script>
+<script src="js/keystats.js"></script>
+<script src="js/course.js"></script>
+<script src="js/state.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/tips.js"></script>
+<script src="js/train-view.js"></script>
+<script src="js/keys-view.js"></script>
+<script src="js/stats-view.js"></script>
+<script src="js/setup-view.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
