@@ -97,5 +97,7 @@ $('fileImport').addEventListener('change', e => {
 });
 $('btnReset').addEventListener('click', () => {
   if (!confirm('Delete all history, key stats and course progress? This cannot be undone.')) return;
-  state = freshState(); save(); refreshAll(); toast('Progress reset');
+  state = freshState();
+  state.onboarded = true; // a reset clears progress and settings but does not replay the welcome screen
+  save(); refreshAll(); toast('Progress reset');
 });

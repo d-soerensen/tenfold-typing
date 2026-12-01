@@ -38,6 +38,12 @@ The app is plain static files, so it can also be hosted as-is on GitHub Pages or
 
 ## How it works
 
+### First visit
+
+The first time you open it, Tenfold asks which key layout and keyboard you type on and how long you want to practise each day. The key layout is pre-selected: Chromium browsers (Chrome, Edge) can report which character each key types, and in other browsers it is guessed from the browser language. The keyboard size cannot be detected, so pick the one that looks like yours. **Start training** takes you to the practice page.
+
+![The first-visit setup screen](docs/screenshots/setup.png)
+
 ### Learn mode
 
 Learn mode is one endless stream of practice lines. You start with five keys on the left hand (`F D S A G`). A new key unlocks once every key you already have is learned, and the course runs left hand first, then right hand, then both together.
@@ -141,6 +147,7 @@ There is no framework and no build. `index.html` loads plain scripts in order; t
 | `js/engine.js` | The typing engine, test results and the pace marker |
 | `js/tips.js` | Coaching tips |
 | `js/train-view.js`, `js/keys-view.js`, `js/stats-view.js` | The three views |
+| `js/setup-view.js` | The first-visit setup screen and key layout detection |
 | `js/main.js` | Navigation, settings, keyboard input and startup |
 
 ## Contributing

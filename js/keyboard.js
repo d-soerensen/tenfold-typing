@@ -281,7 +281,7 @@ function showNextKey(ch) {
   nextKeyEls.forEach(el => el.classList.remove('next'));
   nextKeyEls = [];
   const hint = $('fingerHint');
-  const info = ch == null ? null : CHAR_KEY[ch];
+  const info = ch == null || view === 'setup' ? null : CHAR_KEY[ch]; // the setup preview highlights nothing
   if (!info) { hint.textContent = ''; return; }
   const f = FINGER_OF[info.key];
   nextKeyEls = [keyEls[info.key]];

@@ -21,6 +21,31 @@
 </header>
 
 <main>
+  <!-- SETUP (first visit) -->
+  <section class="view" id="view-setup">
+    <div class="setup">
+      <h1>Welcome to Tenfold</h1>
+      <p class="lede">Pick the keyboard you type on, so the on-screen keys and finger hints match what is under your hands. You can change all of this later.</p>
+      <div class="course-ctrl">
+        <label>Key layout <select id="setupLocale"></select></label>
+        <label>Keyboard <select id="setupBoard"></select></label>
+        <label>Daily goal
+          <select id="setupGoal">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="45">45</option>
+          </select>
+          minutes
+        </label>
+      </div>
+      <p class="muted" id="setupNote"></p>
+      <div class="setup-preview" id="setupPreview"></div>
+      <button class="btn primary" id="btnSetupDone">Start training</button>
+    </div>
+  </section>
+
   <!-- TRAIN -->
   <section class="view active" id="view-train">
     <div class="modebar">
@@ -214,6 +239,7 @@
 <script src="js/train-view.js"></script>
 <script src="js/keys-view.js"></script>
 <script src="js/stats-view.js"></script>
+<script src="js/setup-view.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -11,6 +11,8 @@ function showView(v) {
   if (v === 'keys') renderKeys();
   if (v === 'stats') renderStats();
   if (v === 'train') placeCaret();
+  document.body.classList.toggle('in-setup', v === 'setup');
+  if (v === 'setup') openSetup();
 }
 document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => { b.blur(); showView(b.dataset.view); }));
 document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => {
@@ -41,8 +43,8 @@ const applyKb = () => { $('keyboard').classList.toggle('hidden', !state.settings
 $('optKb').addEventListener('change', e => { state.settings.kb = e.target.checked; save(); applyKb(); e.target.blur(); });
 $('optHeat').addEventListener('change', e => { state.settings.heat = e.target.checked; save(); paintHeat(); e.target.blur(); });
 (function fillBoardOptions() {
-  Object.entries(LAYOUTS).forEach(([v, l]) => $('optLocale').add(new Option(l.name, v)));
-  Object.entries(BOARDS).forEach(([v, name]) => $('optBoard').add(new Option(name, v)));
+  for (const id of ['optLocale', 'setupLocale']) Object.entries(LAYOUTS).forEach(([v, l]) => $(id).add(new Option(l.name, v)));
+  for (const id of ['optBoard', 'setupBoard']) Object.entries(BOARDS).forEach(([v, name]) => $(id).add(new Option(name, v)));
 })();
 [['optLocale', 'locale'], ['optBoard', 'board']].forEach(([id, k]) => {
   $(id).addEventListener('change', e => {
@@ -120,7 +122,7 @@ function refreshAll() {
   updateStatic();
   updatePill();
   restart();
-  showView(view);
+  showView(state.onboarded ? view : 'setup');
 }
 
 buildKeyboard();

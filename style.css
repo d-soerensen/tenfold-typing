@@ -87,6 +87,15 @@ main { max-width: 1080px; margin: 0 auto; padding: 8px 24px 48px; }
 .view { display: none; }
 .view.active { display: block; }
 
+/* ---------- setup (first visit) ---------- */
+.setup { display: grid; gap: 4px; justify-items: start; padding-top: 16px; }
+.setup h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 6px; color: var(--strong); }
+.setup .course-ctrl { margin-bottom: 8px; }
+.setup .muted { min-height: 21px; }
+.setup-preview { justify-self: center; max-width: 100%; margin: 8px 0 24px; }
+.setup .btn.primary { justify-self: center; padding: 10px 22px; font-size: 15px; }
+.in-setup .nav, .in-setup .course-pill { visibility: hidden; }
+
 /* ---------- mode bar ---------- */
 .modebar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
