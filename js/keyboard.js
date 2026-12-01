@@ -89,7 +89,10 @@ const LAYOUTS = {
   },
 };
 const parseRow = row => row.split(' ').map(key => [key[0], key.length > 1 ? key[1] : key.toUpperCase()]);
-const BOARDS = { std60: 'Standard 60%', std65: 'Standard 65% (arrows)', alice: 'Alice 65% (split)' };
+const BOARDS = {
+  full: 'Full size (100%, numpad)', tkl: 'Tenkeyless (80%)', c75: '75% (function row, laptop-like)',
+  std65: 'Standard 65% (arrows)', std60: 'Standard 60%', alice: 'Alice 65% (split)',
+};
 const FINGER_NAME = {
   lp: 'left pinky', lr: 'left ring finger', lm: 'left middle finger', li: 'left index finger',
   ri: 'right index finger', rm: 'right middle finger', rr: 'right ring finger', rp: 'right pinky', th: 'thumb',
@@ -135,6 +138,9 @@ function setLetterGroups(rows) {
 const charKey = (pair, finger) => ({ id: pair[0], label: pair[0], shift: pair[1], finger });
 const modKey = (id, label, w, finger = 'th') => ({ id, label, w, finger, mod: true });
 const gap = w => ({ spacer: true, w });
+const fnKeys = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => modKey('F' + (from + i), 'F' + (from + i), 1));
+const navKeys = (...labels) => labels.map(label => modKey(label, label, 1));
+const padKey = (label, extra) => ({ ...modKey('Num' + label, label, 1), ...extra }); // numpad ids must not clash with the character keys
 /* The four character rows plus modifiers, for a given layout */
 function keyRows(layout, alice) {
   const row = name => parseRow(layout[name]).map((pair, i) => charKey(pair, ROW_FINGERS[name][i] || 'rp'));
@@ -143,14 +149,15 @@ function keyRows(layout, alice) {
   const extra = layout.extra ? [charKey(parseRow(layout.extra)[0], 'lp')] : [];
   return { num, top: row('top'), home: row('home'), bottom: row('bottom'), extra };
 }
-/* Returns halves -> rows -> keys */
+/* Returns blocks -> rows -> keys. A block is one half of a split board, or
+   the main section, navigation cluster or numpad of a larger one. */
 function buildModel(locale, board) {
   const layout = LAYOUTS[locale] || LAYOUTS.us;
   TWIN = null;
   const alice = board === 'alice';
   const k = keyRows(layout, alice);
   const iso = !!layout.extra;
-  const wide = board === 'std65';
+  const wide = board === 'std65' || board === 'c75';
   let halves;
   if (!alice) {
     const topEnd = iso ? [modKey('Enter', 'Enter', 1.5, 'rp')] : [];
@@ -165,6 +172,29 @@ function buildModel(locale, board) {
         : [modKey('CtrlL', 'Ctrl', 1.25), modKey('Meta', '', 1.25), modKey('AltL', 'Alt', 1.25), modKey('Space', '', 6.25), modKey('AltR', 'Alt', 1.25), modKey('Fn', '', 1.25), modKey('Menu', '', 1.25), modKey('CtrlR', 'Ctrl', 1.25)],
     ];
     halves = [rows];
+    if (board === 'c75') {
+      rows.unshift([modKey('Esc', 'Esc', 1, 'lp'), ...fnKeys(1, 12), ...navKeys('PrtSc', 'Pause', 'Ins')]);
+    } else if (board === 'tkl' || board === 'full') {
+      rows.unshift([modKey('Esc', 'Esc', 1, 'lp'), gap(1), ...fnKeys(1, 4), gap(0.5), ...fnKeys(5, 8), gap(0.5), ...fnKeys(9, 12)]);
+      halves.push([
+        navKeys('PrtSc', 'ScrLk', 'Pause'),
+        navKeys('Ins', 'Home', 'PgUp'),
+        navKeys('Del', 'End', 'PgDn'),
+        [gap(3)],
+        [gap(1), modKey('Up', '↑', 1), gap(1)],
+        [modKey('Left', '←', 1), modKey('Down', '↓', 1), modKey('Right', '→', 1)],
+      ]);
+    }
+    if (board === 'full') {
+      halves.push([
+        [gap(4)],
+        [padKey('Lk'), padKey('/'), padKey('*'), padKey('-')],
+        [padKey('7'), padKey('8'), padKey('9'), padKey('+', { tall: true })],
+        [padKey('4'), padKey('5'), padKey('6'), gap(1)],
+        [padKey('1'), padKey('2'), padKey('3'), padKey('Enter', { tall: true })],
+        [padKey('0', { w: 2 }), padKey('.'), gap(1)],
+      ]);
+    }
   } else {
     // split between 6|7, T|Y, G|H, B|N; right-half rows are shifted to keep the stagger
     const shiftL = iso ? 1.25 : 2.25;
@@ -216,21 +246,24 @@ function buildKeyboard() {
   const halves = buildModel(state.settings.locale, state.settings.board);
   const kb = $('keyboard');
   kb.innerHTML = '';
-  kb.classList.toggle('split', halves.length > 1);
+  const split = state.settings.board === 'alice';
+  kb.classList.toggle('split', split);
+  kb.classList.toggle('blocks', !split && halves.length > 1);
+  kb.dataset.board = state.settings.board;
   keyEls = {};
   halves.forEach((rows, hi) => {
     const half = document.createElement('div');
-    half.className = 'kb-half' + (halves.length > 1 ? (hi ? ' r' : ' l') : '');
+    half.className = 'kb-half' + (split ? (hi ? ' r' : ' l') : '');
     rows.forEach(row => {
       const r = document.createElement('div');
-      r.className = 'kb-row';
+      r.className = 'kb-row' + (row[0].id === 'Esc' ? ' fn-row' : '');
       row.forEach(k => {
         const el = document.createElement('div');
         if (k.spacer) {
           if (k.w > 0) { el.className = 'key spacer'; el.style.setProperty('--w', k.w); r.appendChild(el); }
           return;
         }
-        el.className = 'key' + (k.mod ? ' mod' : '') + (k.id === HOME_OF.li || k.id === HOME_OF.ri ? ' bump' : '');
+        el.className = 'key' + (k.mod ? ' mod' : '') + (k.tall ? ' tall' : '') + (k.id === HOME_OF.li || k.id === HOME_OF.ri ? ' bump' : '');
         el.style.setProperty('--w', k.w || 1);
         el.style.setProperty('--fc', `var(--f-${k.finger || 'th'})`);
         el.innerHTML = `<span>${escapeHtml(k.label)}</span><span class="pct"></span>`;

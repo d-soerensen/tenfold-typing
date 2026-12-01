@@ -94,7 +94,7 @@ Fixed tests by time (15, 30 or 60 seconds) or length (10, 25 or 50 words). Pick 
 The on-screen keyboard colours each key by the finger that owns it and highlights the next key to press. It supports:
 
 - **Layouts:** English (US and UK), Danish, Norwegian, Swedish / Finnish, German (QWERTZ), French (AZERTY), Spanish, Dvorak and Colemak
-- **Shapes:** standard 60%, standard 65% with arrow keys, and a split Alice 65%
+- **Keyboards:** full size with numpad, tenkeyless, 75% (close to most laptops), 65%, 60%, and a split Alice 65%
 
 The course follows the layout you pick: keys unlock outward from that layout's home row, and the row and hand drills use the letters that sit there. The practice words are English in every layout, so national letters such as `ä`, `ñ` or `ø` are shown on the keyboard but not drilled.
 

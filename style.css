@@ -288,6 +288,14 @@ main { max-width: 1080px; margin: 0 auto; padding: 8px 24px 48px; }
 .keyboard.split.hidden { display: none; }
 .key.spacer { visibility: hidden; }
 
+/* larger boards: main section, navigation cluster and numpad side by side */
+.keyboard.blocks { display: flex; align-items: flex-start; gap: calc(var(--u) * 0.3); max-width: 100%; }
+.keyboard.blocks.hidden { display: none; }
+.keyboard[data-board="full"] { --u: 36px; }
+.kb-row.fn-row { margin-bottom: calc(var(--u) * 0.2); }
+/* a key two rows tall (numpad + and Enter) that does not stretch its row */
+.key.tall { height: calc(var(--u) * 2 + var(--g, 5px)); margin-bottom: calc(-1 * (var(--u) + var(--g, 5px))); }
+
 /* ---------- keys view ---------- */
 .prog-head h1 { font-size: 30px; letter-spacing: -0.02em; margin: 16px 0 6px; color: var(--strong); }
 .lede { color: var(--dim); max-width: 66ch; margin: 0 0 16px; }
@@ -366,6 +374,11 @@ main { max-width: 1080px; margin: 0 auto; padding: 8px 24px 48px; }
     gap: 12px; padding: calc(var(--u) * 0.8 + 8px) 12px;
   }
   .keyboard.split .key { font-size: 9px; padding: 1px 2px; }
+  .keyboard.blocks { --g: 3px; gap: 6px; }
+  .keyboard[data-board="std65"], .keyboard[data-board="c75"] { --u: min(24px, calc((100vw - 90px) / 16)); }
+  .keyboard[data-board="tkl"] { --u: min(24px, calc((100vw - 110px) / 18)); }
+  .keyboard[data-board="full"] { --u: min(24px, calc((100vw - 130px) / 22)); }
+  .keyboard.blocks .key { font-size: 9px; padding: 1px 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
