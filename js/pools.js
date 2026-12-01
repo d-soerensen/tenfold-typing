@@ -19,19 +19,19 @@ const alternates = w => {
   return w.length >= 3;
 };
 
-/* Pools for Free practice */
+/* Pools for Free practice: fn picks the words, letters names the keys the pool is about */
 const POOL_DEFS = {
-  home:        { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.home)) },
-  top:         { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.top)) },
-  bottom:      { fn: () => ALL_WORDS.filter(w => hits(w, LETTERS.bottom) >= 2) },
-  left:        { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.left)) },
-  right:       { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.right)) },
+  home:        { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.home)), letters: () => LETTERS.home },
+  top:         { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.top)), letters: () => LETTERS.top },
+  bottom:      { fn: () => ALL_WORDS.filter(w => hits(w, LETTERS.bottom) >= 2), letters: () => LETTERS.bottom },
+  left:        { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.left)), letters: () => LETTERS.left },
+  right:       { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.right)), letters: () => LETTERS.right },
   alt:         { fn: () => ALL_WORDS.filter(alternates) },
-  leftHome:    { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.leftHome)) },
-  leftTop:     { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.leftTop + LETTERS.leftHome) && hits(w, LETTERS.leftTop) > 0) },
-  leftBottom:  { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.left) && hits(w, LETTERS.leftBottom) > 0) },
-  rightTop:    { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.rightTop + LETTERS.rightHome)) },
-  rightBottom: { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.right) && hits(w, LETTERS.rightBottom) > 0) },
+  leftHome:    { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.leftHome)), letters: () => LETTERS.leftHome },
+  leftTop:     { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.leftTop + LETTERS.leftHome) && hits(w, LETTERS.leftTop) > 0), letters: () => LETTERS.leftTop + LETTERS.leftHome },
+  leftBottom:  { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.left) && hits(w, LETTERS.leftBottom) > 0), letters: () => LETTERS.left },
+  rightTop:    { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.rightTop + LETTERS.rightHome)), letters: () => LETTERS.rightTop + LETTERS.rightHome },
+  rightBottom: { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.right) && hits(w, LETTERS.rightBottom) > 0), letters: () => LETTERS.right },
   top200:      { fn: () => TOP200 },
   top1000:     { fn: () => TOP1000 },
 };
@@ -62,12 +62,19 @@ Object.entries(KEY_DRILLS).forEach(([name, drill]) => {
   POOL_DEFS[name] = { gen: true, fn: () => { const k = drill(); return Array.from({ length: 300 }, () => makeGroup(k.all, k.focus, '')); } };
 });
 
+const MIN_POOL_WORDS = 10;
 let poolCache = {};
 const resetPools = () => { poolCache = {}; }; // the pools depend on the keyboard layout
 function getPool(name) {
   if (name === 'weak') return weakPool();
   const def = POOL_DEFS[name] || POOL_DEFS.top200;
   if (def.gen) return def.fn();
-  if (!poolCache[name]) poolCache[name] = def.fn();
+  if (!poolCache[name]) {
+    const words = def.fn();
+    // Some layouts leave a pool with almost no real words (Dvorak's right hand
+    // has no vowels), so drill random groups of the pool's letters instead.
+    const tooFew = words.length < MIN_POOL_WORDS && def.letters;
+    poolCache[name] = tooFew ? Array.from({ length: 300 }, () => makeGroup(def.letters(), '', '')) : words;
+  }
   return poolCache[name];
 }
