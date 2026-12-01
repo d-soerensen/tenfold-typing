@@ -8,7 +8,7 @@ No account, no install, no build step. Your progress stays in your own browser.
 
 ## Try it
 
-One line downloads it into a `tenfold-typing` folder and opens it in your browser. You need [git](https://git-scm.com/downloads) and nothing else.
+One line downloads it into a `tenfold-typing` folder and opens it in your browser. Nothing is installed and nothing else is needed: it uses git if you have it, and otherwise fetches the project as a plain archive.
 
 macOS, Linux, WSL or Git Bash:
 
