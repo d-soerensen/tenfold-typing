@@ -69,7 +69,7 @@ function recentAcc(st) {
 }
 const recentHits = st => (st.r ? st.r.split('').filter(x => x === '1').length : 0);
 /* 0..1, where 1 means the key is learned: at least 50 presses, a full
-   record of the last 30 with 95% or better (at most one miss), and the
+   record of the last 30 with at most two misses (93%), and the
    target speed. The bar shows whichever of the three is furthest behind. */
 function keyProgress(c) {
   const st = state.keys[c];

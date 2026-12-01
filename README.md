@@ -29,7 +29,7 @@ Learn mode is one endless stream of practice lines. You start with five keys on 
 A key counts as learned when all three are true:
 
 - you have pressed it at least 50 times,
-- you got at least 95% of its last 30 presses right on the first try (at most one miss),
+- you missed it at most twice in its last 30 presses (93% first-try accuracy),
 - you reach it at your target speed.
 
 Every line leans on your newest and weakest keys. The trainer also tracks:

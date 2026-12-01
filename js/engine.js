@@ -388,7 +388,7 @@ function showResults(res, outcome, counted, prevAvg10) {
     verdict = outcome.skipped
       ? 'Your speed and accuracy are high enough to skip the one-hand phases: you go straight to real words with both hands.'
       : 'You start with the left hand: A S D F G.';
-    verdict += ` Your key target is ${outcome.target} wpm: a key counts as learned after 50 presses, once you type it that fast with at most one miss in its last 30 presses.`;
+    verdict += ` Your key target is ${outcome.target} wpm: a key counts as learned after 50 presses, once you type it that fast with at most two misses in its last 30 presses.`;
     if (res.acc < 85) verdict += ' Accuracy is what holds you back right now, not speed. Slow down until you hit almost every key; the speed comes back on its own.';
   } else {
     verdict = prevAvg10 != null ? `Your 10-point average before this run was ${round1(prevAvg10)} wpm.` : 'Practice run saved.';
