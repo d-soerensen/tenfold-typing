@@ -8,9 +8,11 @@ function renderKeys() {
   const active = activeKeys();
   const focus = focusKey(active);
   const phaseIdx = { left: 0, right: 1, both: 2 }[learn.phase];
+  const rightStart = RIGHT_ORDER.slice(0, RIGHT_START);
+  const noVowels = !rightStart.some(c => 'aeiou'.includes(c));
   const sections = [
     ['Left hand', LEFT_ORDER, 'Only the left-hand keys you have unlocked: random letter groups at first, real words as soon as there are enough of them.'],
-    ['Right hand', RIGHT_ORDER, 'Same idea for the right hand. J K L H have no vowels between them, so the first lines are letter groups only.'],
+    ['Right hand', RIGHT_ORDER, 'Same idea for the right hand.' + (noVowels ? ` ${spell(rightStart)} have no vowels between them, so the first lines are letter groups only.` : '')],
     ['Both hands', null, 'Real words with every key, weighted toward your weakest keys. Once every key is at target, capitals and punctuation join in.'],
   ];
   $('keyPhases').innerHTML = sections.map(([title, keys, why], si) => {

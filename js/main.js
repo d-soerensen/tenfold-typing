@@ -41,14 +41,18 @@ const applyKb = () => { $('keyboard').classList.toggle('hidden', !state.settings
 $('optKb').addEventListener('change', e => { state.settings.kb = e.target.checked; save(); applyKb(); e.target.blur(); });
 $('optHeat').addEventListener('change', e => { state.settings.heat = e.target.checked; save(); paintHeat(); e.target.blur(); });
 (function fillBoardOptions() {
-  Object.entries(LOCALES).forEach(([v, l]) => $('optLocale').add(new Option(l.name, v)));
+  Object.entries(LAYOUTS).forEach(([v, l]) => $('optLocale').add(new Option(l.name, v)));
   Object.entries(BOARDS).forEach(([v, name]) => $('optBoard').add(new Option(name, v)));
 })();
 [['optLocale', 'locale'], ['optBoard', 'board']].forEach(([id, k]) => {
   $(id).addEventListener('change', e => {
+    const lettersBefore = ORDER.join('');
     state.settings[k] = e.target.value;
-    save(); e.target.blur();
-    buildKeyboard(); paintHeat(); renderStrip(); placeCaret();
+    e.target.blur();
+    buildKeyboard();
+    // a layout that moves letters changes the course and the practice text
+    if (ORDER.join('') !== lettersBefore) { fitCourseToLayout(); labelKeyDrills(); save(); restart(); } else save();
+    paintHeat(); renderStrip(); placeCaret();
   });
 });
 
@@ -87,6 +91,19 @@ window.addEventListener('resize', () => {
   resizeT = setTimeout(() => { placeCaret(); if (view === 'stats') renderStats(); }, 120);
 });
 
+/* The key-drill options name their letters, which depend on the layout */
+function labelKeyDrills() {
+  const labels = {
+    kLeftHome: 'Left: ' + spell(LETTERS.leftHome),
+    kLeftTop: 'Left: ' + spell(LETTERS.leftTop) + ' + home',
+    kLeftBottom: 'Left: ' + spell(LETTERS.leftBottom) + ' + home',
+    kRightHome: 'Right: ' + spell(LETTERS.rightHome),
+    kRightTop: 'Right: ' + spell(LETTERS.rightTop) + ' + home',
+    kRightBottom: 'Right: ' + spell(LETTERS.rightBottom) + ' + home',
+  };
+  for (const [value, text] of Object.entries(labels)) $('optPool').querySelector('option[value="' + value + '"]').textContent = text;
+}
+
 function refreshAll() {
   $('optPool').value = state.settings.pool;
   $('optLen').value = state.settings.len;
@@ -96,6 +113,8 @@ function refreshAll() {
   $('optLocale').value = state.settings.locale;
   $('optBoard').value = state.settings.board;
   buildKeyboard();
+  fitCourseToLayout();
+  labelKeyDrills();
   applyKb();
   paintHeat();
   updateStatic();

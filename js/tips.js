@@ -29,10 +29,13 @@ function showTip(id, text) {
 }
 function tipForUnlock(before) {
   const learn = state.learn;
+  const up = id => id.toUpperCase();
+  const inner = LETTERS.rightHome[0]; // the letter the right index finger reaches inward for (H on QWERTY)
   if (before.phase === 'left' && learn.phase === 'right') {
-    showTip('phase-right', 'Right hand now. Rest on J K L ; with your index finger on the bump under J. H is your right index finger too: reach to the left of J and come straight back.');
+    showTip('phase-right', `Right hand now. Rest on ${['ri', 'rm', 'rr', 'rp'].map(f => up(HOME_OF[f])).join(' ')} with your index finger on the bump under ${up(HOME_OF.ri)}.` +
+      (inner && inner !== HOME_OF.ri && FINGER_OF[inner] === 'ri' ? ` ${up(inner)} is your right index finger too: reach to the left of ${up(HOME_OF.ri)} and come straight back.` : ''));
   } else if (learn.phase === 'both' && before.phase !== 'both') {
-    showTip('phase-both', 'Both hands from here. Keep both index fingers on the F and J bumps and let each hand do its own side; the on-screen keyboard colours show which finger owns each key.');
+    showTip('phase-both', `Both hands from here. Keep both index fingers on the ${up(HOME_OF.li)} and ${up(HOME_OF.ri)} bumps and let each hand do its own side; the on-screen keyboard colours show which finger owns each key.`);
   } else if (learn.newest && learn.u !== before.u) {
     const k = learn.newest;
     showTip('new-' + k, `New key ${k.toUpperCase()}: ${reachText(k)}. Return to the home key after every press, even when the next letter is ${k.toUpperCase()} again.`);

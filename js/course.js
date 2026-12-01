@@ -1,14 +1,11 @@
 'use strict';
 
 /* =========================================================
-   Course: the order keys unlock in
+   Course: keys unlock one at a time, in an order that follows the keyboard
+   layout (LEFT_ORDER, RIGHT_ORDER and ORDER are set in keyboard.js)
    ========================================================= */
-const LEFT_ORDER = 'fdsagrewtqvcbxz'.split('');
-const RIGHT_ORDER = 'jklhuioynmp'.split('');
-const ORDER = [...LEFT_ORDER, ...RIGHT_ORDER];
-const KB_LETTERS = 'qwertyuiopasdfghjklzxcvbnm'.split('');
-const LEFT_START = 5;   // f d s a g
-const RIGHT_START = 4;  // j k l h
+const LEFT_START = 5;   // keys unlocked at the start of the left hand: F D S A G on QWERTY
+const RIGHT_START = 4;  // and of the right hand: J K L H on QWERTY
 const PHASES = { left: 'Left hand', right: 'Right hand', both: 'Both hands' };
 const MASTER_ACC = 28 / 30; // a learned key has at most two misses in its last 30 presses
 const MIN_SAMPLES = 50; // presses of a key before it can count as learned
@@ -52,7 +49,7 @@ function unlockNext() {
   if (learn.phase === 'left') {
     if (learn.u < LEFT_ORDER.length) { const k = ORDER[learn.u++]; learn.newest = k; return newKeyMsg(k); }
     learn.phase = 'right'; learn.u = LEFT_ORDER.length + RIGHT_START; learn.newest = null;
-    return 'Left hand done. The right hand starts now with J K L H.';
+    return `Left hand done. The right hand starts now with ${spell(RIGHT_ORDER.slice(0, RIGHT_START))}.`;
   }
   if (learn.phase === 'right') {
     if (learn.u < ORDER.length) { const k = ORDER[learn.u++]; learn.newest = k; return newKeyMsg(k); }
@@ -61,6 +58,16 @@ function unlockNext() {
   }
   if (!learn.punct) { learn.punct = true; return 'Every key is at target. Capitals and punctuation now show up in your lines.'; }
   return null;
+}
+/* Layouts can have a different number of letters per hand, so after a layout
+   change keep the unlock counter inside the current phase. */
+function fitCourseToLayout() {
+  const learn = state.learn;
+  const clamp = (lo, hi) => Math.min(Math.max(learn.u, lo), hi);
+  if (learn.phase === 'left') learn.u = clamp(LEFT_START, LEFT_ORDER.length);
+  else if (learn.phase === 'right') learn.u = clamp(LEFT_ORDER.length + RIGHT_START, ORDER.length);
+  if (learn.newest && !activeKeys().includes(learn.newest)) learn.newest = null;
+  resetPools();
 }
 function checkUnlock() {
   const active = activeKeys();

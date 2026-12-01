@@ -8,7 +8,23 @@ No account, no install, no build step. Your progress stays in your own browser.
 
 ## Try it
 
-Download or clone the repository and open `index.html` in a browser. That's all.
+One line downloads it into a `tenfold-typing` folder and opens it in your browser. You need [git](https://git-scm.com/downloads) and nothing else.
+
+macOS, Linux, WSL or Git Bash:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/d-soerensen/tenfold-typing/main/start.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/d-soerensen/tenfold-typing/main/start.ps1 | iex
+```
+
+Run the same line again later to update and reopen it.
+
+You can also do it by hand: download or clone the repository and open `index.html` in a browser.
 
 If you prefer to serve it over HTTP:
 
@@ -77,8 +93,10 @@ Fixed tests by time (15, 30 or 60 seconds) or length (10, 25 or 50 words). Pick 
 
 The on-screen keyboard colours each key by the finger that owns it and highlights the next key to press. It supports:
 
-- **Layouts:** English (US, ANSI), English (UK, ISO), Danish (ISO)
+- **Layouts:** English (US and UK), Danish, Norwegian, Swedish / Finnish, German (QWERTZ), French (AZERTY), Spanish, Dvorak and Colemak
 - **Shapes:** standard 60%, standard 65% with arrow keys, and a split Alice 65%
+
+The course follows the layout you pick: keys unlock outward from that layout's home row, and the row and hand drills use the letters that sit there. The practice words are English in every layout, so national letters such as `ä`, `ñ` or `ø` are shown on the keyboard but not drilled.
 
 Turn on the heatmap to see your first-try accuracy on every key.
 
@@ -111,6 +129,7 @@ There is no framework and no build. `index.html` loads plain scripts in order; t
 | File | What it holds |
 | --- | --- |
 | `index.html`, `style.css` | Markup and styles |
+| `start.sh`, `start.ps1` | The one-line download-and-open scripts |
 | `js/words.js` | The English word lists |
 | `js/util.js` | Small shared helpers |
 | `js/pools.js` | Word pools and random-letter drills for Free practice |
@@ -128,7 +147,7 @@ There is no framework and no build. `index.html` loads plain scripts in order; t
 
 Issues and pull requests are welcome. Two easy places to start:
 
-- **A new keyboard layout:** add an entry to `LOCALES` in `js/keyboard.js`. Layouts currently assume the letters sit in their QWERTY positions.
+- **A new keyboard layout:** add an entry to `LAYOUTS` in `js/keyboard.js`. A layout is four lines of text, one per row of keys; the unlock order and the drills are worked out from it.
 - **More words:** extend the lists in `js/words.js`.
 
 ## License

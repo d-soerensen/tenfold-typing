@@ -3,11 +3,7 @@
 /* =========================================================
    Letter groups and word pools
    ========================================================= */
-const ROW_TOP = 'qwertyuiop';
-const ROW_HOME = 'asdfghjkl';
-const ROW_BOTTOM = 'zxcvbnm';
-const HAND_LEFT = 'qwertasdfgzxcvb';
-const HAND_RIGHT = 'yuiophjklnm';
+// LETTERS (which letters sit on which row and hand) comes from the keyboard layout
 
 const uniq = a => [...new Set(a)];
 const ALL_WORDS = uniq([...COMMON_WORDS, ...EXTRA_WORDS]);
@@ -18,24 +14,24 @@ const onlyLetters = (w, set) => [...w].every(c => set.includes(c));
 const hits = (w, set) => [...w].filter(c => set.includes(c)).length;
 const alternates = w => {
   for (let i = 1; i < w.length; i++) {
-    if (HAND_LEFT.includes(w[i]) === HAND_LEFT.includes(w[i - 1])) return false;
+    if (LETTERS.left.includes(w[i]) === LETTERS.left.includes(w[i - 1])) return false;
   }
   return w.length >= 3;
 };
 
 /* Pools for Free practice */
 const POOL_DEFS = {
-  home:        { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, ROW_HOME)) },
-  top:         { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, ROW_TOP)) },
-  bottom:      { fn: () => ALL_WORDS.filter(w => hits(w, ROW_BOTTOM) >= 2) },
-  left:        { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, HAND_LEFT)) },
-  right:       { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, HAND_RIGHT)) },
+  home:        { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.home)) },
+  top:         { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.top)) },
+  bottom:      { fn: () => ALL_WORDS.filter(w => hits(w, LETTERS.bottom) >= 2) },
+  left:        { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.left)) },
+  right:       { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.right)) },
   alt:         { fn: () => ALL_WORDS.filter(alternates) },
-  leftHome:    { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, 'asdfg')) },
-  leftTop:     { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, 'qwertasdfg') && hits(w, 'qwert') > 0) },
-  leftBottom:  { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, HAND_LEFT) && hits(w, 'zxcvb') > 0) },
-  rightTop:    { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, 'yuiophjkl')) },
-  rightBottom: { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, HAND_RIGHT) && hits(w, 'nm') > 0) },
+  leftHome:    { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.leftHome)) },
+  leftTop:     { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.leftTop + LETTERS.leftHome) && hits(w, LETTERS.leftTop) > 0) },
+  leftBottom:  { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.left) && hits(w, LETTERS.leftBottom) > 0) },
+  rightTop:    { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.rightTop + LETTERS.rightHome)) },
+  rightBottom: { fn: () => ALL_WORDS.filter(w => w.length > 1 && onlyLetters(w, LETTERS.right) && hits(w, LETTERS.rightBottom) > 0) },
   top200:      { fn: () => TOP200 },
   top1000:     { fn: () => TOP1000 },
 };
@@ -53,20 +49,21 @@ function makeGroup(all, focus, weak) {
   return g;
 }
 const KEY_DRILLS = {
-  kLeftHome:    { all: 'asdfg', focus: '' },
-  kLeftTop:     { all: 'qwertasdfg', focus: 'qwert' },
-  kLeftBottom:  { all: 'asdfgzxcvb', focus: 'zxcvb' },
-  kLeft:        { all: HAND_LEFT, focus: '' },
-  kRightHome:   { all: 'hjkl', focus: '' },
-  kRightTop:    { all: 'yuiophjkl', focus: 'yuiop' },
-  kRightBottom: { all: 'nmhjkl', focus: 'nm' },
-  kRight:       { all: HAND_RIGHT, focus: '' },
+  kLeftHome:    () => ({ all: LETTERS.leftHome, focus: '' }),
+  kLeftTop:     () => ({ all: LETTERS.leftTop + LETTERS.leftHome, focus: LETTERS.leftTop }),
+  kLeftBottom:  () => ({ all: LETTERS.leftHome + LETTERS.leftBottom, focus: LETTERS.leftBottom }),
+  kLeft:        () => ({ all: LETTERS.left, focus: '' }),
+  kRightHome:   () => ({ all: LETTERS.rightHome, focus: '' }),
+  kRightTop:    () => ({ all: LETTERS.rightTop + LETTERS.rightHome, focus: LETTERS.rightTop }),
+  kRightBottom: () => ({ all: LETTERS.rightBottom + LETTERS.rightHome, focus: LETTERS.rightBottom }),
+  kRight:       () => ({ all: LETTERS.right, focus: '' }),
 };
-Object.entries(KEY_DRILLS).forEach(([name, k]) => {
-  POOL_DEFS[name] = { gen: true, fn: () => Array.from({ length: 300 }, () => makeGroup(k.all, k.focus, '')) };
+Object.entries(KEY_DRILLS).forEach(([name, drill]) => {
+  POOL_DEFS[name] = { gen: true, fn: () => { const k = drill(); return Array.from({ length: 300 }, () => makeGroup(k.all, k.focus, '')); } };
 });
 
-const poolCache = {};
+let poolCache = {};
+const resetPools = () => { poolCache = {}; }; // the pools depend on the keyboard layout
 function getPool(name) {
   if (name === 'weak') return weakPool();
   const def = POOL_DEFS[name] || POOL_DEFS.top200;
